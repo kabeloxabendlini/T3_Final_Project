@@ -396,6 +396,7 @@ export default function Home() {
       {
         getNextPageParam: (lastPage: PaginatedPosts) => lastPage.nextCursor,
         enabled: !!user,
+//         refetchOnWindowFocus: false,
       }
     );
 
@@ -609,6 +610,7 @@ export default function Home() {
 //       {
 //         getNextPageParam: (lastPage: PaginatedPosts) => lastPage.nextCursor,
 //         enabled: !!user,
+//         refetchOnWindowFocus: false,
 //       }
 //     );
 
@@ -794,6 +796,7 @@ export default function Home() {
 //     {
 //       getNextPageParam: (lastPage: PaginatedPosts) => lastPage.nextCursor,
 //       enabled: !!user,
+// //         refetchOnWindowFocus: false,
 //     }
 //   );
 
@@ -862,3 +865,4 @@ export default function Home() {
 //     }),
 //   };
 // });
+
