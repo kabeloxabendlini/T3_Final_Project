@@ -1,6 +1,7 @@
 generator client {
-  provider = "prisma-client-js"
-  output   = "../generated/prisma"
+  provider      = "prisma-client-js"
+  output        = "../generated/prisma"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -15,7 +16,7 @@ model Post {
   updatedAt DateTime @updatedAt
 
   createdBy   User   @relation(fields: [createdById], references: [id])
-  createdById String // ✅ remove @db.ObjectId
+  createdById String @db.ObjectId
 }
 
 model Account {
@@ -48,10 +49,10 @@ model Session {
 }
 
 model User {
-  id            String    @id @default(auto()) @map("_id") @db.ObjectId // ✅ keep ObjectId here
-  clerkId       String    @unique // ✅ add this to store Clerk's user ID
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  clerkId       String    @unique
   name          String?
-  email         String?   @unique
+  email         String?
   emailVerified DateTime?
   image         String?
 
