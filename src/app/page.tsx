@@ -74,9 +74,12 @@ const CreatePostWizard = () => {
           content: newPost.content,
           createdAt: new Date(),
           updatedAt: new Date(),
+          likes: [],
+          dislikes: [],
           createdById: user!.id,
           createdBy: {
             id: user!.id,
+            clerkId: user!.id,
             name: newPost.authorName,
             image: newPost.authorImage,
           },
@@ -158,48 +161,68 @@ const CreatePostWizard = () => {
 };
 
 // -------------------- Like/Dislike Buttons --------------------
-const LikeDislikeButtons = ({ postId: _postId }: { postId: string }) => {
-  const [vote, setVote] = useState<"like" | "dislike" | null>(null);
-  const [likes, setLikes] = useState(0);
-  const [dislikes, setDislikes] = useState(0);
+const LikeDislikeButtons = ({
+  postId,
+  initialLikes,
+  initialDislikes,
+}: {
+  postId: string;
+  initialLikes: string[];
+  initialDislikes: string[];
+}) => {
+  const { user } = useUser();
+  const ctx = api.useUtils();
+  const userId = user?.id ?? "";
 
-  const handleLike = () => {
-    if (vote === "like") {
-      // Unlike
-      setVote(null);
-      setLikes((prev) => prev - 1);
-    } else {
-      // Like — remove dislike if active
-      if (vote === "dislike") setDislikes((prev) => prev - 1);
-      setVote("like");
-      setLikes((prev) => prev + 1);
-    }
-  };
+  const [likes, setLikes] = useState<string[]>(initialLikes);
+  const [dislikes, setDislikes] = useState<string[]>(initialDislikes);
 
-  const handleDislike = () => {
-    if (vote === "dislike") {
-      // Un-dislike
-      setVote(null);
-      setDislikes((prev) => prev - 1);
-    } else {
-      // Dislike — remove like if active
-      if (vote === "like") setLikes((prev) => prev - 1);
-      setVote("dislike");
-      setDislikes((prev) => prev + 1);
+  const vote = likes.includes(userId)
+    ? "like"
+    : dislikes.includes(userId)
+      ? "dislike"
+      : null;
+
+  const { mutate } = api.posts.vote.useMutation({
+    onSuccess: (updatedPost) => {
+      setLikes(updatedPost.likes);
+      setDislikes(updatedPost.dislikes);
+      void ctx.posts.infinite.invalidate();
+    },
+    onError: () => {
+      toast.error("Failed to save vote.");
+      setLikes(initialLikes);
+      setDislikes(initialDislikes);
+    },
+  });
+
+  const handleVote = (type: "like" | "dislike") => {
+    if (!userId || postId.startsWith("temp-")) return;
+
+    const alreadyVoted = type === "like" ? likes.includes(userId) : dislikes.includes(userId);
+    const nextLikes = likes.filter((id) => id !== userId);
+    const nextDislikes = dislikes.filter((id) => id !== userId);
+
+    if (!alreadyVoted) {
+      if (type === "like") nextLikes.push(userId);
+      else nextDislikes.push(userId);
     }
+
+    setLikes(nextLikes);
+    setDislikes(nextDislikes);
+    mutate({ postId, userId, type });
   };
 
   return (
     <div className="flex items-center gap-3 mt-1">
-      {/* Like Button */}
       <button
-        onClick={handleLike}
+        onClick={() => handleVote("like")}
         className={`flex items-center gap-1.5 text-xs transition-all group ${
           vote === "like" ? "text-emerald-400" : "text-slate-500 hover:text-emerald-400"
         }`}
       >
         <svg
-          xmlns="http://www.w3.org/2000/svg"
+          xmlns="http://w3.org"
           className={`h-4 w-4 transition-transform group-active:scale-125 ${
             vote === "like" ? "fill-emerald-400" : "fill-none"
           }`}
@@ -213,18 +236,17 @@ const LikeDislikeButtons = ({ postId: _postId }: { postId: string }) => {
             d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"
           />
         </svg>
-        <span>{likes > 0 ? likes : ""}</span>
+        <span>{likes.length > 0 ? likes.length : ""}</span>
       </button>
 
-      {/* Dislike Button */}
       <button
-        onClick={handleDislike}
+        onClick={() => handleVote("dislike")}
         className={`flex items-center gap-1.5 text-xs transition-all group ${
           vote === "dislike" ? "text-red-400" : "text-slate-500 hover:text-red-400"
         }`}
       >
         <svg
-          xmlns="http://www.w3.org/2000/svg"
+          xmlns="http://w3.org"
           className={`h-4 w-4 transition-transform group-active:scale-125 ${
             vote === "dislike" ? "fill-red-400" : "fill-none"
           }`}
@@ -238,14 +260,14 @@ const LikeDislikeButtons = ({ postId: _postId }: { postId: string }) => {
             d="M10 14H5.236a2 2 0 01-1.789-2.894l3.5-7A2 2 0 018.736 3h4.018a2 2 0 01.485.06l3.76.94m-7 10v5a2 2 0 002 2h.095c.5 0 .905-.405.905-.905 0-.714.211-1.412.608-2.006L17 13V4m-7 10h2m5-10h2a2 2 0 012 2v6a2 2 0 01-2 2h-2.5"
           />
         </svg>
-        <span>{dislikes > 0 ? dislikes : ""}</span>
+        <span>{dislikes.length > 0 ? dislikes.length : ""}</span>
       </button>
     </div>
   );
 };
 
 // -------------------- Post View --------------------
-const PostView = ({ id, content, createdAt, createdBy }: PostWithUser) => {
+const PostView = ({ id, content, createdAt, createdBy, likes, dislikes }: PostWithUser) => {
   const { user } = useUser();
   const ctx = api.useContext();
   const [isEditing, setIsEditing] = useState(false);
@@ -354,7 +376,7 @@ const PostView = ({ id, content, createdAt, createdBy }: PostWithUser) => {
         )}
 
         {/* Like / Dislike Buttons */}
-        <LikeDislikeButtons postId={id} />
+        <LikeDislikeButtons postId={id} initialLikes={likes} initialDislikes={dislikes} />
       </div>
     </div>
   );
@@ -865,4 +887,5 @@ export default function Home() {
 //     }),
 //   };
 // });
+
 

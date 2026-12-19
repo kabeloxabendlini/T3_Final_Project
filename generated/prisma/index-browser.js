@@ -119,6 +119,8 @@ exports.Prisma.PostScalarFieldEnum = {
   content: 'content',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  likes: 'likes',
+  dislikes: 'dislikes',
   createdById: 'createdById'
 };
 

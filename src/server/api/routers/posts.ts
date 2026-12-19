@@ -4,7 +4,7 @@ import { db } from "~/server/db";
 import type { Prisma } from "../../../../generated/prisma";
 
 export type PostWithUser = Prisma.PostGetPayload<{
-  include: { createdBy: { select: { id: true; name: true; image: true } } };
+  include: { createdBy: { select: { id: true; clerkId: true; name: true; image: true } } };
 }>;
 
 export const postsRouter = createTRPCRouter({
@@ -21,7 +21,7 @@ export const postsRouter = createTRPCRouter({
         take: limit + 1,
         cursor: input.cursor ? { id: input.cursor } : undefined,
         orderBy: { createdAt: "desc" },
-        include: { createdBy: { select: { id: true, name: true, image: true } } },
+        include: { createdBy: { select: { id: true, clerkId: true, name: true, image: true } } },
       });
 
       let nextCursor: string | undefined = undefined;
@@ -57,7 +57,36 @@ export const postsRouter = createTRPCRouter({
 
       return db.post.create({
         data: { content: input.content, createdById: user.id },
-        include: { createdBy: { select: { id: true, name: true, image: true } } },
+        include: { createdBy: { select: { id: true, clerkId: true, name: true, image: true } } },
+      });
+    }),
+
+  vote: publicProcedure
+    .input(z.object({
+      postId: z.string(),
+      userId: z.string(),
+      type: z.enum(["like", "dislike"]),
+    }))
+    .mutation(async ({ input }) => {
+      const post = await db.post.findUnique({ where: { id: input.postId } });
+      if (!post) throw new Error("Post not found");
+
+      const hasLiked = post.likes.includes(input.userId);
+      const hasDisliked = post.dislikes.includes(input.userId);
+
+      const nextLikes = post.likes.filter((id) => id !== input.userId);
+      const nextDislikes = post.dislikes.filter((id) => id !== input.userId);
+
+      if (input.type === "like" && !hasLiked) {
+        nextLikes.push(input.userId);
+      } else if (input.type === "dislike" && !hasDisliked) {
+        nextDislikes.push(input.userId);
+      }
+
+      return db.post.update({
+        where: { id: input.postId },
+        data: { likes: nextLikes, dislikes: nextDislikes },
+        include: { createdBy: { select: { id: true, clerkId: true, name: true, image: true } } },
       });
     }),
 
@@ -91,7 +120,7 @@ export const postsRouter = createTRPCRouter({
       return db.post.update({
         where: { id: input.postId },
         data: { content: input.content },
-        include: { createdBy: { select: { id: true, name: true, image: true } } },
+        include: { createdBy: { select: { id: true, clerkId: true, name: true, image: true } } },
       });
     }),
 });

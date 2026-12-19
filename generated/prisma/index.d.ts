@@ -1254,6 +1254,8 @@ export namespace Prisma {
     content: number
     createdAt: number
     updatedAt: number
+    likes: number
+    dislikes: number
     createdById: number
     _all: number
   }
@@ -1280,6 +1282,8 @@ export namespace Prisma {
     content?: true
     createdAt?: true
     updatedAt?: true
+    likes?: true
+    dislikes?: true
     createdById?: true
     _all?: true
   }
@@ -1361,6 +1365,8 @@ export namespace Prisma {
     content: string
     createdAt: Date
     updatedAt: Date
+    likes: string[]
+    dislikes: string[]
     createdById: string
     _count: PostCountAggregateOutputType | null
     _min: PostMinAggregateOutputType | null
@@ -1386,6 +1392,8 @@ export namespace Prisma {
     content?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    likes?: boolean
+    dislikes?: boolean
     createdById?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["post"]>
@@ -1397,10 +1405,12 @@ export namespace Prisma {
     content?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    likes?: boolean
+    dislikes?: boolean
     createdById?: boolean
   }
 
-  export type PostOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "content" | "createdAt" | "updatedAt" | "createdById", ExtArgs["result"]["post"]>
+  export type PostOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "content" | "createdAt" | "updatedAt" | "likes" | "dislikes" | "createdById", ExtArgs["result"]["post"]>
   export type PostInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -1415,6 +1425,8 @@ export namespace Prisma {
       content: string
       createdAt: Date
       updatedAt: Date
+      likes: string[]
+      dislikes: string[]
       createdById: string
     }, ExtArgs["result"]["post"]>
     composites: {}
@@ -1813,6 +1825,8 @@ export namespace Prisma {
     readonly content: FieldRef<"Post", 'String'>
     readonly createdAt: FieldRef<"Post", 'DateTime'>
     readonly updatedAt: FieldRef<"Post", 'DateTime'>
+    readonly likes: FieldRef<"Post", 'String[]'>
+    readonly dislikes: FieldRef<"Post", 'String[]'>
     readonly createdById: FieldRef<"Post", 'String'>
   }
     
@@ -6277,6 +6291,8 @@ export namespace Prisma {
     content: 'content',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
+    likes: 'likes',
+    dislikes: 'dislikes',
     createdById: 'createdById'
   };
 
@@ -6422,6 +6438,8 @@ export namespace Prisma {
     content?: StringFilter<"Post"> | string
     createdAt?: DateTimeFilter<"Post"> | Date | string
     updatedAt?: DateTimeFilter<"Post"> | Date | string
+    likes?: StringNullableListFilter<"Post">
+    dislikes?: StringNullableListFilter<"Post">
     createdById?: StringFilter<"Post"> | string
     createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
   }
@@ -6431,6 +6449,8 @@ export namespace Prisma {
     content?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    likes?: SortOrder
+    dislikes?: SortOrder
     createdById?: SortOrder
     createdBy?: UserOrderByWithRelationInput
   }
@@ -6443,6 +6463,8 @@ export namespace Prisma {
     content?: StringFilter<"Post"> | string
     createdAt?: DateTimeFilter<"Post"> | Date | string
     updatedAt?: DateTimeFilter<"Post"> | Date | string
+    likes?: StringNullableListFilter<"Post">
+    dislikes?: StringNullableListFilter<"Post">
     createdById?: StringFilter<"Post"> | string
     createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
   }, "id">
@@ -6452,6 +6474,8 @@ export namespace Prisma {
     content?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    likes?: SortOrder
+    dislikes?: SortOrder
     createdById?: SortOrder
     _count?: PostCountOrderByAggregateInput
     _max?: PostMaxOrderByAggregateInput
@@ -6466,6 +6490,8 @@ export namespace Prisma {
     content?: StringWithAggregatesFilter<"Post"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Post"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Post"> | Date | string
+    likes?: StringNullableListFilter<"Post">
+    dislikes?: StringNullableListFilter<"Post">
     createdById?: StringWithAggregatesFilter<"Post"> | string
   }
 
@@ -6736,6 +6762,8 @@ export namespace Prisma {
     content: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    likes?: PostCreatelikesInput | string[]
+    dislikes?: PostCreatedislikesInput | string[]
     createdBy: UserCreateNestedOneWithoutPostsInput
   }
 
@@ -6744,6 +6772,8 @@ export namespace Prisma {
     content: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    likes?: PostCreatelikesInput | string[]
+    dislikes?: PostCreatedislikesInput | string[]
     createdById: string
   }
 
@@ -6751,6 +6781,8 @@ export namespace Prisma {
     content?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    likes?: PostUpdatelikesInput | string[]
+    dislikes?: PostUpdatedislikesInput | string[]
     createdBy?: UserUpdateOneRequiredWithoutPostsNestedInput
   }
 
@@ -6758,6 +6790,8 @@ export namespace Prisma {
     content?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    likes?: PostUpdatelikesInput | string[]
+    dislikes?: PostUpdatedislikesInput | string[]
     createdById?: StringFieldUpdateOperationsInput | string
   }
 
@@ -6766,6 +6800,8 @@ export namespace Prisma {
     content: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    likes?: PostCreatelikesInput | string[]
+    dislikes?: PostCreatedislikesInput | string[]
     createdById: string
   }
 
@@ -6773,12 +6809,16 @@ export namespace Prisma {
     content?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    likes?: PostUpdatelikesInput | string[]
+    dislikes?: PostUpdatedislikesInput | string[]
   }
 
   export type PostUncheckedUpdateManyInput = {
     content?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    likes?: PostUpdatelikesInput | string[]
+    dislikes?: PostUpdatedislikesInput | string[]
     createdById?: StringFieldUpdateOperationsInput | string
   }
 
@@ -7075,6 +7115,14 @@ export namespace Prisma {
     not?: NestedDateTimeFilter<$PrismaModel> | Date | string
   }
 
+  export type StringNullableListFilter<$PrismaModel = never> = {
+    equals?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    has?: string | StringFieldRefInput<$PrismaModel> | null
+    hasEvery?: string[] | ListStringFieldRefInput<$PrismaModel>
+    hasSome?: string[] | ListStringFieldRefInput<$PrismaModel>
+    isEmpty?: boolean
+  }
+
   export type UserScalarRelationFilter = {
     is?: UserWhereInput
     isNot?: UserWhereInput
@@ -7085,6 +7133,8 @@ export namespace Prisma {
     content?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    likes?: SortOrder
+    dislikes?: SortOrder
     createdById?: SortOrder
   }
 
@@ -7394,6 +7444,14 @@ export namespace Prisma {
     expires?: SortOrder
   }
 
+  export type PostCreatelikesInput = {
+    set: string[]
+  }
+
+  export type PostCreatedislikesInput = {
+    set: string[]
+  }
+
   export type UserCreateNestedOneWithoutPostsInput = {
     create?: XOR<UserCreateWithoutPostsInput, UserUncheckedCreateWithoutPostsInput>
     connectOrCreate?: UserCreateOrConnectWithoutPostsInput
@@ -7406,6 +7464,16 @@ export namespace Prisma {
 
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
+  }
+
+  export type PostUpdatelikesInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type PostUpdatedislikesInput = {
+    set?: string[]
+    push?: string | string[]
   }
 
   export type UserUpdateOneRequiredWithoutPostsNestedInput = {
@@ -7996,6 +8064,8 @@ export namespace Prisma {
     content: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    likes?: PostCreatelikesInput | string[]
+    dislikes?: PostCreatedislikesInput | string[]
   }
 
   export type PostUncheckedCreateWithoutCreatedByInput = {
@@ -8003,6 +8073,8 @@ export namespace Prisma {
     content: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    likes?: PostCreatelikesInput | string[]
+    dislikes?: PostCreatedislikesInput | string[]
   }
 
   export type PostCreateOrConnectWithoutCreatedByInput = {
@@ -8099,6 +8171,8 @@ export namespace Prisma {
     content?: StringFilter<"Post"> | string
     createdAt?: DateTimeFilter<"Post"> | Date | string
     updatedAt?: DateTimeFilter<"Post"> | Date | string
+    likes?: StringNullableListFilter<"Post">
+    dislikes?: StringNullableListFilter<"Post">
     createdById?: StringFilter<"Post"> | string
   }
 
@@ -8128,6 +8202,8 @@ export namespace Prisma {
     content: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    likes?: PostCreatelikesInput | string[]
+    dislikes?: PostCreatedislikesInput | string[]
   }
 
   export type AccountUpdateWithoutUserInput = {
@@ -8191,18 +8267,24 @@ export namespace Prisma {
     content?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    likes?: PostUpdatelikesInput | string[]
+    dislikes?: PostUpdatedislikesInput | string[]
   }
 
   export type PostUncheckedUpdateWithoutCreatedByInput = {
     content?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    likes?: PostUpdatelikesInput | string[]
+    dislikes?: PostUpdatedislikesInput | string[]
   }
 
   export type PostUncheckedUpdateManyWithoutCreatedByInput = {
     content?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    likes?: PostUpdatelikesInput | string[]
+    dislikes?: PostUpdatedislikesInput | string[]
   }
 
 
